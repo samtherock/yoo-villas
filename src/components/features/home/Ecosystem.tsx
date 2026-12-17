@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-import { canPinScroll, fadeEach, loadGsap, prefersReducedMotion } from "@/lib/gsap";
+import { canPinScroll, loadGsap, prefersReducedMotion } from "@/lib/gsap";
 import type { EcosystemContent } from "@/types/home";
 
 interface EcosystemProps {
@@ -22,13 +22,48 @@ export function Ecosystem({ data }: EcosystemProps) {
     void loadGsap().then(({ gsap, ScrollTrigger }) => {
       if (!active) return;
       if (prefersReducedMotion()) {
-        gsap.set(rootEl.querySelectorAll(".eco-discovery"), { opacity: 1, y: 0 });
+        gsap.set(rootEl.querySelectorAll(".eco-copy > *, .eco-discovery"), { opacity: 1, y: 0 });
         return;
       }
 
+      const replay = (selector: string, trigger: Element, start: string) => {
+        gsap.fromTo(
+          selector,
+          { y: 32, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            stagger: 0.08,
+            duration: 0.85,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger,
+              start,
+              toggleActions: "restart none none reverse",
+            },
+          },
+        );
+      };
+
       ctx = gsap.context(() => {
         if (!canPinScroll()) {
-          fadeEach(gsap, ".eco-copy > *, .eco-discovery");
+          gsap.utils.toArray<Element>(".eco-copy > *, .eco-discovery").forEach((element) => {
+            gsap.fromTo(
+              element,
+              { y: 24, opacity: 0 },
+              {
+                y: 0,
+                opacity: 1,
+                duration: 1.05,
+                ease: "power3.out",
+                scrollTrigger: {
+                  trigger: element,
+                  start: "top 88%",
+                  toggleActions: "restart none none reverse",
+                },
+              },
+            );
+          });
           return;
         }
 
@@ -45,22 +80,8 @@ export function Ecosystem({ data }: EcosystemProps) {
           })
           .fromTo(".eco-bg", { scale: 1.12 }, { scale: 1, ease: "none" }, 0);
 
-        gsap.fromTo(
-          ".eco-discovery",
-          { opacity: 0, y: 24 },
-          {
-            opacity: 1,
-            y: 0,
-            stagger: 0.1,
-            duration: 0.7,
-            ease: "power2.out",
-            scrollTrigger: {
-              trigger: rootEl,
-              start: "top 80%",
-              toggleActions: "play none none none",
-            },
-          },
-        );
+        replay(".eco-copy > *", rootEl, "top 72%");
+        replay(".eco-discovery", rootEl, "top 18%");
       }, rootEl);
 
       requestAnimationFrame(() => ScrollTrigger.refresh());
@@ -101,7 +122,7 @@ export function Ecosystem({ data }: EcosystemProps) {
           </p>
         </div>
 
-        <div className="mx-auto flex w-full max-w-sm flex-col gap-5 sm:max-w-none sm:flex-row sm:justify-center sm:gap-8 lg:absolute lg:inset-x-[calc(4rem+(100%-53rem)*0.12)] lg:bottom-20 lg:w-auto lg:justify-between xl:inset-x-[calc(6rem+(100%-57rem)*0.12)] xl:bottom-28">
+        <div className="eco-cards mx-auto flex w-full max-w-sm flex-col gap-5 sm:max-w-none sm:flex-row sm:justify-center sm:gap-8 lg:absolute lg:inset-x-[calc(4rem+(100%-53rem)*0.12)] lg:bottom-20 lg:w-auto lg:justify-between xl:inset-x-[calc(6rem+(100%-57rem)*0.12)] xl:bottom-28">
           {data.discoveries.map((item) => (
             <div
               key={item.label}
